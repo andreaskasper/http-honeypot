@@ -8,7 +8,7 @@ A high-interaction HTTP honeypot written in **Go**. It simulates **150+ real att
 
 ## Features
 
-- 🎣 **150+ attack traps** — Spring Actuator, WordPress (incl. the core upgrade-window race), Exchange/OWA, SharePoint, ColdFusion, Citrix NetScaler, PAN-OS GlobalProtect, Fortinet, Cisco Secure FMC, Cisco ISE, Cisco SD-WAN Manager, WSO2 API Manager, Rejetto HFS, PaperCut, Atlassian Data Center, Nextcloud Collabora CODE, Hikvision cameras, Plex Media Server, Adobe Commerce/Magento, Apache Roller, PHP2Shell, Kemp LoadMaster, VMware vCenter, JFrog Artifactory, GitLab, Kestra, Kubernetes, Docker API, AWS/GCP metadata, Git leaks, phpMyAdmin, Jenkins, Confluence, Metabase, Langflow, LiteLLM, GPUStack, MCP/AI-agent recon, Claude Code settings leaks, N-able N-central, developer credential stores, web shells, and more
+- 🎣 **150+ attack traps** — Spring Actuator, WordPress (incl. the core upgrade-window race), Exchange/OWA, SharePoint, ColdFusion, Citrix NetScaler, PAN-OS GlobalProtect, Fortinet, Cisco Secure FMC, Cisco ISE, Cisco SD-WAN Manager, WSO2 API Manager, Rejetto HFS, PaperCut, Atlassian Data Center, Nextcloud Collabora CODE, Hikvision cameras, Plex Media Server, Adobe Commerce/Magento, Apache Roller, GeoServer, PHP2Shell, Kemp LoadMaster, VMware vCenter, JFrog Artifactory, GitLab, Kestra, Kubernetes, Docker API, AWS/GCP metadata, Git leaks, phpMyAdmin, Jenkins, Confluence, Metabase, Langflow, LiteLLM, GPUStack, MCP/AI-agent recon, Claude Code settings leaks, N-able N-central, developer credential stores, web shells, and more
 - 🍯 **Honeytokens** — IP-specific fake API keys (`hp_live_*`) embedded in responses; detected and flagged with a `honeytoken_used` webhook event when an attacker reuses them
 - 🚀 **Dynamic response webhook** — Return custom content for unknown URLs via `WEBHOOK_NEW_URL` with caching
 - 🚫 **AbuseIPDB integration** — automatically reports attacking IPs with configurable per-IP cooldown
@@ -216,6 +216,7 @@ Tokens appear in:
 - `/apps/richdocumentscode/shx*.php?c=…config.php` (Nextcloud Collabora CODE, CVE-2026-110447) → `dbpassword`, `secret` and `passwordsalt` in the fabricated `config.php`
 - `POST /v2/api-keys` (GPUStack, CVE-2026-102895) → `value` of the minted admin API key
 - `/.claude/settings.local.json`, `/.claude/settings.json` (Claude Code) → `GITHUB_TOKEN=…` inside an approved command in `permissions.allow`
+- `/geoserver/rest/security/masterpw.json` / `.xml` with any `Authorization` header (GeoServer) → `oldMasterPassword`
 
 If an attacker submits a token back to **any** endpoint (as a header, cookie, query parameter, or POST body), the honeypot:
 1. Detects it in `detectHoneytokenInRequest()`
@@ -310,6 +311,7 @@ For honeytoken reuse events, `event` is `"honeytoken_used"` and `is_honeytoken_u
 | Kestra 🍯 | `kestra-auth-bypass`, `kestra-kv-read`, `kestra-scan` |
 | GPUStack 🍯 | `gpustack-apikey-mint`, `gpustack-backend-rce`, `gpustack-auth-bypass`, `gpustack-scan` |
 | Apache Roller | `roller-xmlrpc-rce`, `roller-scan` |
+| GeoServer 🍯 | `geoserver-ogc-rce`, `geoserver-wfs-xinclude`, `geoserver-service-bypass`, `geoserver-wfs-post`, `geoserver-rest-masterpw`, `geoserver-scan` |
 | Kubernetes | `k8s-pods`, `k8s-secrets` |
 | Docker API | `docker-api` |
 | Grafana | `grafana` |

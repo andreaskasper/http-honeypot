@@ -85,6 +85,7 @@ Unless the table says otherwise, the "field" is a field in the **response body**
 | `/apps/richdocumentscode/shx*.php?c=…config.php` | `dbpassword`, `secret`, `passwordsalt` | Nextcloud `config.php` read through the dropped webshell (CVE-2026-110447) |
 | `POST /v2/api-keys` | `value` | GPUStack admin API key minted through the loopback auth bypass (CVE-2026-102895) |
 | `/.claude/settings.local.json`, `/.claude/settings.json` | `permissions.allow[]` (`GITHUB_TOKEN=…` in an approved command) | GitHub token left in Claude Code's approved-command list |
+| `/geoserver/rest/security/masterpw.json`, `.xml` (with an `Authorization` header) | `oldMasterPassword` | GeoServer keystore master password, the REST read scanners try with the default `admin`/`geoserver` |
 
 They all mimic the format of real credentials that automated scanners and credential-harvesting tools look for specifically.
 
