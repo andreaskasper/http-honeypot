@@ -85,7 +85,7 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	case "/xmlrpc.php":
 		markAttack(info, "xmlrpc")
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, `<?xml version="1.0"?><methodResponse><fault><value><struct><member><n>faultCode</n><value><int>405</int></value></member><member><n>faultString</n><value><string>XML-RPC server accepts POST requests only.</string></value></member></struct></value></fault></methodResponse>`)
+		fmt.Fprint(w, `<?xml version="1.0"?><methodResponse><fault><value><struct><member><name>faultCode</name><value><int>405</int></value></member><member><name>faultString</name><value><string>XML-RPC server accepts POST requests only.</string></value></member></struct></value></fault></methodResponse>`)
 		return
 	case "/wp-includes/wlwmanifest.xml":
 		markAttack(info, "wp-wlwmanifest")
@@ -483,6 +483,9 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	// /wp-content/upgrade/, /roller-services/ or /roller-ui/ (with or without
 	// the /roller context). wpUpgradeTrap has to stay ahead of the prefix
 	// block below, which tags the rest of /wp-content as wordpress-scan.
+	// geoserverTrap closes the chain: it only takes /geoserver and paths
+	// below it, which nothing above claims; bare /wfs, /ows and /wms stay
+	// unclaimed.
 	if citrixNetScalerTrap(w, r, info) || globalProtectTrap(w, r, info) ||
 		loadMasterTrap(w, r, info) || hikvisionTrap(w, r, info) || vCenterTrap(w, r, info) ||
 		ciscoFMCTrap(w, r, info) || ciscoISETrap(w, r, info) ||
@@ -490,7 +493,8 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 		hfsTrap(w, r, info) || paperCutTrap(w, r, info) ||
 		atlassianTrap(w, r, info) || nextcloudCodeTrap(w, r, info) ||
 		magentoTrap(w, r, info) || plexTrap(w, r, info) || phpUploadTrap(w, r, info) ||
-		gpustackTrap(w, r, info) || wpUpgradeTrap(w, r, info) || rollerTrap(w, r, info) {
+		gpustackTrap(w, r, info) || wpUpgradeTrap(w, r, info) || rollerTrap(w, r, info) ||
+		geoserverTrap(w, r, info) {
 		return
 	}
 
