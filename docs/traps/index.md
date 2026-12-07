@@ -28,6 +28,7 @@ Every matched trap sets an `attack_tag` in the JSON log and webhook payload, let
 | AI Infrastructure | [AI Infrastructure](ai-infrastructure) | `gpustack-apikey-mint`, `gpustack-backend-rce`, `gpustack-auth-bypass`, `gpustack-scan` |
 | Publishing Platforms | [Publishing Platforms](publishing-platforms) | `wp-upgrade-setup-config`, `wp-upgrade-install`, `wp-upgrade-scan`, `roller-xmlrpc-rce`, `roller-scan` |
 | Geospatial Servers | [Geospatial Servers](geospatial) | `geoserver-ogc-rce`, `geoserver-wfs-xinclude`, `geoserver-service-bypass`, `geoserver-wfs-post`, `geoserver-rest-masterpw`, `geoserver-scan` |
+| Drupal | [Drupal](drupal) | `drupal-installer-takeover`, `drupal-installer-scan`, `drupal-authorize-flood`, `drupal-files-php` |
 | Kubernetes & Docker | [Kubernetes & Docker](kubernetes-docker) | `k8s-pods`, `k8s-secrets`, `docker-api` |
 | Cloud Metadata | [Cloud Metadata](cloud-metadata) | `aws-metadata`, `gcp-metadata`, `do-metadata` |
 | Credential & File Leaks | [Credential Leaks](credential-leaks) | `env-file`, `env-file-variant`, `git-config`, `git-credentials`, `password-store-leak`, `registry-token-leak`, `aws-credentials`, `ssh-key`, `vite-file-read`, ... |
