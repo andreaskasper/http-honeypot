@@ -283,13 +283,16 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	/* ── 2026 surfaces: SharePoint / ColdFusion / Kestra / Langflow / Metabase ── */
 	// Placed after the exact-match blocks above so /api/v1/pods and friends
 	// keep their own tags; each helper returns true only if it answered.
+	// nemesiisTrap goes first: it only takes paths that open with an ASP.NET
+	// cookieless token ("/(X(A))/") and carry a NemesIIS traversal marker,
+	// and must see them before any prefix or substring trap does.
 	// metabaseTrap goes last of the five: it claims /api/database and
 	// /api/session/*, which nothing above touches.
 	// kestraTrap is dispatched before langflowTrap on purpose: Langflow claims
 	// the whole /api/v1/flows prefix, and /api/v1/flows/configs is a Kestra
 	// CVE-2026-49869 bypass attempt, not a Langflow probe. The bypass arm only
 	// matches an /api/ path ending in /configs, so nothing else changes hands.
-	if sharePointTrap(w, r, info) || coldFusionTrap(w, r, info) ||
+	if nemesiisTrap(w, r, info) || sharePointTrap(w, r, info) || coldFusionTrap(w, r, info) ||
 		kestraTrap(w, r, info) || langflowTrap(w, r, info) ||
 		metabaseTrap(w, r, info) {
 		return
@@ -416,7 +419,10 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	// /.aws/credentials, /.git/config and /@fs/etc/passwd are matched above
 	// and keep their existing tags, so only the .env variants and the
 	// developer password stores that used to fall through reach this trap.
-	if credentialSweepTrap(w, r, info) {
+	// viteInjectTrap goes first: it takes only the two Vite virtual-module
+	// injection prefixes (CVE-2026-140097) out of the /@id/ space that
+	// credentialSweepTrap otherwise answers as vite-file-read.
+	if viteInjectTrap(w, r, info) || credentialSweepTrap(w, r, info) {
 		return
 	}
 
@@ -490,6 +496,9 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	// /core/install.php[/...], POST /core/authorize.php and .php files under
 	// /sites/<site>/files/, none of which anything above claims;
 	// /wp-admin/install.php stays untagged.
+	// teamcityTrap closes the chain: it only takes /app/rest/, /app/agents/
+	// and a jsp= query aimed at /app/rest/, none of which anything above
+	// claims; paperCutTrap keeps the bare /app.
 	if citrixNetScalerTrap(w, r, info) || globalProtectTrap(w, r, info) ||
 		loadMasterTrap(w, r, info) || hikvisionTrap(w, r, info) || vCenterTrap(w, r, info) ||
 		ciscoFMCTrap(w, r, info) || ciscoISETrap(w, r, info) ||
@@ -498,7 +507,8 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 		atlassianTrap(w, r, info) || nextcloudCodeTrap(w, r, info) ||
 		magentoTrap(w, r, info) || plexTrap(w, r, info) || phpUploadTrap(w, r, info) ||
 		gpustackTrap(w, r, info) || wpUpgradeTrap(w, r, info) || rollerTrap(w, r, info) ||
-		geoserverTrap(w, r, info) || drupalInstallerTrap(w, r, info) {
+		geoserverTrap(w, r, info) || drupalInstallerTrap(w, r, info) ||
+		teamcityTrap(w, r, info) {
 		return
 	}
 
