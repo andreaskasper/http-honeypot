@@ -135,6 +135,15 @@ region = eu-west-1
 
 Returns a fake Vite environment file with an **IP-specific honeytoken**.
 
+### Virtual-module injection
+
+**Paths:** `/@id/__vite-browser-external:*`, `/@id/__vite-optional-peer-dep:*`  
+**Tag:** `vite-virtual-module-inject`
+
+**CVE-2026-140097** ([GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7), CVSS 9.1, CISA KEV **2026-12-11**) — Vite built the two internal virtual modules `__vite-browser-external` and `__vite-optional-peer-dep` from the request URL without escaping it, so text after the colon becomes JavaScript in a module Vite trusts. Injected imports widen the `server.fs` allow list for later `/@fs/` reads, and `new Worker` / `import.meta.glob` run code in the dev-server process. Unit 42 saw it used to drop a Havoc implant on exposed dev servers within a day of the CVE record. Fixed in 6.4.6, 7.3.8, 8.1.7, 8.2.5 and 8.3.7. Sources: [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-vite-cve-2026-140097-dev-server-exploitati/), [Ostorlab](https://blog.ostorlab.co/vite-dev-server-rce-cve-2026-140097.html), [CISA](https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog).
+
+Answered with the stub module a patched Vite serves, which names no module, so nothing from the URL is reflected. The `/@fs/` reads that follow get the honeytoken above.
+
 {: .note }
 > `/@fs/etc/passwd` and `/@fs/**/.env` are matched by the path-traversal and `.env` traps earlier in the chain and keep *their* tags. Both still answer with fake data, so nothing is lost — only the label differs.
 
