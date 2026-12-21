@@ -499,6 +499,10 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	// teamcityTrap closes the chain: it only takes /app/rest/, /app/agents/
 	// and a jsp= query aimed at /app/rest/, none of which anything above
 	// claims; paperCutTrap keeps the bare /app.
+	// fortiwebTrap and onlyofficeTrap close the chain: nothing above claims
+	// /api/v2.0/, a path containing cgi-bin/fwbcgi, /auth.aspx or
+	// /wizard.aspx. fortiwebTrap must stay ahead of the cgi-scan prefix arm
+	// below, which would otherwise take /cgi-bin/fwbcgi.
 	if citrixNetScalerTrap(w, r, info) || globalProtectTrap(w, r, info) ||
 		loadMasterTrap(w, r, info) || hikvisionTrap(w, r, info) || vCenterTrap(w, r, info) ||
 		ciscoFMCTrap(w, r, info) || ciscoISETrap(w, r, info) ||
@@ -508,7 +512,7 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 		magentoTrap(w, r, info) || plexTrap(w, r, info) || phpUploadTrap(w, r, info) ||
 		gpustackTrap(w, r, info) || wpUpgradeTrap(w, r, info) || rollerTrap(w, r, info) ||
 		geoserverTrap(w, r, info) || drupalInstallerTrap(w, r, info) ||
-		teamcityTrap(w, r, info) {
+		teamcityTrap(w, r, info) || fortiwebTrap(w, r, info) || onlyofficeTrap(w, r, info) {
 		return
 	}
 
