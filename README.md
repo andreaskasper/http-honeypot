@@ -1,6 +1,6 @@
 # 🍯 HTTP Honeypot
 
-A high-interaction HTTP honeypot written in **Go**. It simulates **150+ real attack surfaces**, tarpits every request with a cryptographically random delay, embeds **honeytokens** in fake responses to detect credential reuse, and automatically reports attackers to **AbuseIPDB**.
+A high-interaction HTTP honeypot written in **Go**. It simulates **175+ real attack surfaces**, tarpits every request with a cryptographically random delay, embeds **honeytokens** in fake responses to detect credential reuse, and automatically reports attackers to **AbuseIPDB**.
 
 📖 **Full documentation:** https://andreaskasper.github.io/http-honeypot/
 
@@ -8,7 +8,7 @@ A high-interaction HTTP honeypot written in **Go**. It simulates **150+ real att
 
 ## Features
 
-- 🎣 **150+ attack traps** — Spring Actuator, WordPress (incl. the core upgrade-window race), Exchange/OWA, SharePoint, ColdFusion, Citrix NetScaler, PAN-OS GlobalProtect, Fortinet, Cisco Secure FMC, Cisco ISE, Cisco SD-WAN Manager, WSO2 API Manager, Rejetto HFS, PaperCut, Atlassian Data Center, Nextcloud Collabora CODE, Hikvision cameras, Plex Media Server, Adobe Commerce/Magento, Apache Roller, GeoServer, Drupal (installer takeover), IIS/ASP.NET (NemesIIS), JetBrains TeamCity, PHP2Shell, Kemp LoadMaster, VMware vCenter, JFrog Artifactory, GitLab, Kestra, Kubernetes, Docker API, AWS/GCP metadata, Git leaks, phpMyAdmin, Jenkins, Confluence, Metabase, Langflow, LiteLLM, GPUStack, MCP/AI-agent recon, Claude Code settings leaks, N-able N-central, developer credential stores, web shells, and more
+- 🎣 **175+ attack traps** — Spring Actuator, WordPress (incl. the core upgrade-window race), Exchange/OWA, SharePoint, ColdFusion, Citrix NetScaler, PAN-OS GlobalProtect, Fortinet, Cisco Secure FMC, Cisco ISE, Cisco SD-WAN Manager, WSO2 API Manager, Rejetto HFS, PaperCut, Atlassian Data Center, Nextcloud Collabora CODE, Hikvision cameras, Plex Media Server, Adobe Commerce/Magento, Apache Roller, GeoServer, Drupal (installer takeover), IIS/ASP.NET (NemesIIS), JetBrains TeamCity, Fortinet FortiWeb, ONLYOFFICE Workspace, PHP2Shell, Kemp LoadMaster, VMware vCenter, JFrog Artifactory, GitLab, Kestra, Kubernetes, Docker API, AWS/GCP metadata, Git leaks, phpMyAdmin, Jenkins, Confluence, Metabase, Langflow, LiteLLM, GPUStack, MCP/AI-agent recon, Claude Code settings leaks, N-able N-central, developer credential stores, web shells, and more
 - 🍯 **Honeytokens** — IP-specific fake API keys (`hp_live_*`) embedded in responses; detected and flagged with a `honeytoken_used` webhook event when an attacker reuses them
 - 🚀 **Dynamic response webhook** — Return custom content for unknown URLs via `WEBHOOK_NEW_URL` with caching
 - 🚫 **AbuseIPDB integration** — automatically reports attacking IPs with configurable per-IP cooldown
@@ -219,6 +219,7 @@ Tokens appear in:
 - `/geoserver/rest/security/masterpw.json` / `.xml` with any `Authorization` header (GeoServer) → `oldMasterPassword`
 - `POST /app/rest/users/*/tokens/RPC2` (TeamCity, CVE-2023-42793) → the token `value`
 - `?jsp=/app/rest/users/*/tokens;.jsp` (TeamCity, CVE-2024-27198) → the token `value`
+- `/api/v2.0/system/maintenance.backupconfiguration`, directly or through the `…%3f/../cgi-bin/fwbcgi` bypass (FortiWeb, CVE-2026-142383) → the LDAP bind `password` in the configuration backup
 
 If an attacker submits a token back to **any** endpoint (as a header, cookie, query parameter, or POST body), the honeypot:
 1. Detects it in `detectHoneytokenInRequest()`
@@ -317,6 +318,8 @@ For honeytoken reuse events, `event` is `"honeytoken_used"` and `is_honeytoken_u
 | Drupal (core installer) | `drupal-installer-takeover`, `drupal-installer-scan`, `drupal-authorize-flood`, `drupal-files-php` |
 | IIS / ASP.NET (NemesIIS) | `iis-nemesiis-rce` |
 | JetBrains TeamCity 🍯 | `teamcity-agent-hijack`, `teamcity-token-rpc2`, `teamcity-auth-bypass`, `teamcity-debug-rce`, `teamcity-scan` |
+| Fortinet FortiWeb 🍯 | `fortiweb-auth-bypass`, `fortiweb-config-theft`, `fortiweb-pserver-redirect`, `fortiweb-api-scan` |
+| ONLYOFFICE Workspace | `onlyoffice-viewstate-rce`, `onlyoffice-login`, `onlyoffice-scan` |
 | Kubernetes | `k8s-pods`, `k8s-secrets` |
 | Docker API | `docker-api` |
 | Grafana | `grafana` |
