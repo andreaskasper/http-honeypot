@@ -88,11 +88,12 @@ Unless the table says otherwise, the "field" is a field in the **response body**
 | `/geoserver/rest/security/masterpw.json`, `.xml` (with an `Authorization` header) | `oldMasterPassword` | GeoServer keystore master password, the REST read scanners try with the default `admin`/`geoserver` |
 | `POST /app/rest/users/*/tokens/RPC2` | `value` | TeamCity administrator token minted without authentication (CVE-2023-42793) |
 | `?jsp=/app/rest/users/*/tokens;.jsp` | `value` | TeamCity token created through the `;.jsp` authentication bypass (CVE-2024-27198) |
+| `/api/v2.0/system/maintenance.backupconfiguration` (directly or through `…%3f/../cgi-bin/fwbcgi`) | `set password` under `config user ldap-user` | FortiWeb configuration backup, the step that follows the CVE-2026-142383 bypass |
 
 They all mimic the format of real credentials that automated scanners and credential-harvesting tools look for specifically.
 
 {: .note }
-> The Langflow, Metabase, N-central, Artifactory, LiteLLM, FMC, Kestra, ISE, SD-WAN, WSO2, HFS, PaperCut, GPUStack and TeamCity carriers sit on endpoints an attacker reaches through an **authentication bypass**. The bypass appears to succeed, the attacker replays the token on the next request, and `detectHoneytokenInRequest` catches it — so the whole chain is observable end to end.
+> The Langflow, Metabase, N-central, Artifactory, LiteLLM, FMC, Kestra, ISE, SD-WAN, WSO2, HFS, PaperCut, GPUStack, TeamCity and FortiWeb carriers sit on endpoints an attacker reaches through an **authentication bypass**. The bypass appears to succeed, the attacker replays the token on the next request, and `detectHoneytokenInRequest` catches it — so the whole chain is observable end to end.
 
 {: .note }
 > Cisco FMC is the first carrier that lives in a **response header** rather than a body, because that is where a real FMC puts the credential: the token endpoint answers `204 No Content` and returns nothing else. It gets two distinct tokens — one for `X-auth-access-token`, one for `X-auth-refresh-token` — so a replayed access token can be told apart from a replayed refresh token when the `honeytoken_used` event fires.
