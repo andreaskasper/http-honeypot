@@ -503,6 +503,10 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 	// /api/v2.0/, a path containing cgi-bin/fwbcgi, /auth.aspx or
 	// /wizard.aspx. fortiwebTrap must stay ahead of the cgi-scan prefix arm
 	// below, which would otherwise take /cgi-bin/fwbcgi.
+	// movableTypeTrap, serviceNowTrap and drupalJSONAPITrap close the chain:
+	// nothing above claims the mt-*.cgi script names, /login.do and the other
+	// ServiceNow pages, /api/now/ or /jsonapi. movableTypeTrap must stay ahead
+	// of the cgi-scan prefix arm for the same reason as fortiwebTrap.
 	if citrixNetScalerTrap(w, r, info) || globalProtectTrap(w, r, info) ||
 		loadMasterTrap(w, r, info) || hikvisionTrap(w, r, info) || vCenterTrap(w, r, info) ||
 		ciscoFMCTrap(w, r, info) || ciscoISETrap(w, r, info) ||
@@ -512,7 +516,8 @@ func handleRoutes(w http.ResponseWriter, r *http.Request, info *HoneypotRequest)
 		magentoTrap(w, r, info) || plexTrap(w, r, info) || phpUploadTrap(w, r, info) ||
 		gpustackTrap(w, r, info) || wpUpgradeTrap(w, r, info) || rollerTrap(w, r, info) ||
 		geoserverTrap(w, r, info) || drupalInstallerTrap(w, r, info) ||
-		teamcityTrap(w, r, info) || fortiwebTrap(w, r, info) || onlyofficeTrap(w, r, info) {
+		teamcityTrap(w, r, info) || fortiwebTrap(w, r, info) || onlyofficeTrap(w, r, info) ||
+		movableTypeTrap(w, r, info) || serviceNowTrap(w, r, info) || drupalJSONAPITrap(w, r, info) {
 		return
 	}
 

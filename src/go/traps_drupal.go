@@ -143,6 +143,9 @@ func drupalInstallPage(title, body string) string {
 		`<meta name="viewport" content="width=device-width, initial-scale=1.0" />` + "\n" +
 		`<title>` + title + ` | Drupal</title>` + "\n" +
 		`<link rel="stylesheet" media="all" href="/core/themes/claro/css/theme/maintenance-page.css" />` + "\n" +
+		// Version checks read the core version off this script; 11.4.13 is
+		// open to CVE-2026-136716 and CVE-2026-154269.
+		`<script src="/core/misc/drupalSettingsLoader.js?v=11.4.13"></script>` + "\n" +
 		`</head>` + "\n" +
 		`<body class="install-page">` + "\n" +
 		`<div class="layout-container"><header role="banner"><div class="site-name">Drupal 11</div></header>` + "\n" +
