@@ -89,6 +89,7 @@ Unless the table says otherwise, the "field" is a field in the **response body**
 | `POST /app/rest/users/*/tokens/RPC2` | `value` | TeamCity administrator token minted without authentication (CVE-2023-42793) |
 | `?jsp=/app/rest/users/*/tokens;.jsp` | `value` | TeamCity token created through the `;.jsp` authentication bypass (CVE-2024-27198) |
 | `/api/v2.0/system/maintenance.backupconfiguration` (directly or through `…%3f/../cgi-bin/fwbcgi`) | `set password` under `config user ldap-user` | FortiWeb configuration backup, the step that follows the CVE-2026-142383 bypass |
+| `POST /…/mt-data-api.cgi/v*/authentication` | `accessToken` | Movable Type Data API session, sent back as `X-MT-Authorization: MTAuth accessToken=…` |
 
 They all mimic the format of real credentials that automated scanners and credential-harvesting tools look for specifically.
 
