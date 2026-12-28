@@ -7,7 +7,7 @@ nav_order: 20
 # Publishing Platforms
 {: .no_toc }
 
-Two November 2026 additions from the blog world: a race in WordPress core that only exists while a site updates itself, and a pre-auth deserialization bug in the XML-RPC servlet of Apache Roller.
+Three late-2026 additions from the blog world: a race in WordPress core that only exists while a site updates itself, a pre-auth deserialization bug in the XML-RPC servlet of Apache Roller, and the installation wizard and Data API of Movable Type.
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -75,7 +75,54 @@ Any other method on the servlet path (answered `405`, like the real servlet), th
 {: .note }
 > **Deliberately not claimed:** a bare `/roller` or `/roller/` (an ordinary blog path) and `/xmlrpc.php`, which belongs to WordPress and keeps its `xmlrpc` tag.
 
-No response on this page carries a credential, so neither trap embeds a honeytoken.
+Neither the WordPress nor the Roller responses carry a credential, so those two traps embed no honeytoken.
+
+---
+
+## Movable Type
+
+**Tags:** `movabletype-wizard-rce`, `movabletype-xmlrpc-rce`, `movabletype-dataapi-auth`, `movabletype-dataapi-list`, `movabletype-scan`
+
+Six Apart's Movable Type, and PowerCMS, which is built on it. The scripts are matched by file name in any directory, because scanners try `/cgi-bin/mt/`, `/mt/`, `/cgi-bin/` and the web root.
+
+- **CVE-2026-125615** (CVSS 9.8) — the installation wizard `mt-wizard.cgi` stays reachable after setup and runs the program named in its `sendmail_path` parameter. Fixed in **9.3.2, 9.0.12 and 8.8.8** on 2026-12-01, CISA KEV **2026-12-23**, public PoC and nuclei template.
+- **CVE-2026-144980** (CVSS 7.5) — the list endpoints of the Data API, `mt-data-api.cgi`, give away hidden records. Fixed in **9.3.3, 9.0.13 and 8.8.9** on 2026-12-22, CISA KEV **2026-12-23**. **CVE-2026-139968** (CVSS 9.8), Perl code injection in the same listing code, was fixed in the same release and reported as attacked by 2026-12-25. Neither request form is public, so the Data API is tagged by endpoint and not by payload.
+- **CVE-2021-20837** — command injection through `mt-xmlrpc.cgi`, still part of the scanner template sets.
+
+Sources: [SecurityWeek](https://www.securityweek.com/three-movable-type-vulnerabilities-exploited-in-attacks/), [Ostorlab](https://blog.ostorlab.co/movable-type-unauthenticated-rce-cve-2026-125615.html), [HOL](https://hol.org/blog/movable-type-144980-data-api-leak).
+
+### `mt-wizard.cgi` with `sendmail_path`
+
+**Tag:** `movabletype-wizard-rce`
+
+Answered with the wizard's "Your mail configuration is complete." page. Nothing is executed and no mail is sent.
+
+### `POST mt-xmlrpc.cgi` naming `mt.handler_to_coderef`
+
+**Tag:** `movabletype-xmlrpc-rce`
+
+Answered with the fault "failed loading package", which the public check reads.
+
+### `POST mt-data-api.cgi/v*/authentication` 🍯
+
+**Tag:** `movabletype-dataapi-auth`
+
+Any login succeeds. The `accessToken` in the answer is an IP-specific honeytoken; clients send it back in the `X-MT-Authorization` header.
+
+### Other `mt-data-api.cgi/v*` requests
+
+**Tag:** `movabletype-dataapi-list`
+
+Answered with an empty list, `{"totalResults":0,"items":[]}`.
+
+### Fingerprinting
+
+**Tag:** `movabletype-scan`
+
+The wizard's start page, the Data API version document, the `mt.cgi` sign-in page, and `mt-xmlrpc.cgi` without the injection method. All report version 9.3.1.
+
+{: .note }
+> **Ordering:** `movableTypeTrap` runs before the prefix block that tags the rest of `/cgi-bin/` as `cgi-scan`.
 
 ---
 

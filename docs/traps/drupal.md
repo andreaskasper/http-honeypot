@@ -7,7 +7,7 @@ nav_order: 22
 # Drupal
 {: .no_toc }
 
-Drupal core's web installer went on the CISA KEV list twice in one week of November 2026. The honeypot had no Drupal coverage before; the trap answers the installer the way a site in a broken install state would, so a scanner reads it as takeover-ready.
+Drupal core went on the CISA KEV list three times within four weeks of late 2026: twice for its web installer, once for the JSON:API module. The installer trap answers the installer the way a site in a broken install state would, so a scanner reads it as takeover-ready.
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -58,3 +58,28 @@ A `.php` file requested under `/sites/<site>/files/`, where attackers look for t
 > **Ordering:** `drupalInstallerTrap` closes the edge-appliance dispatch line; nothing above it claims `/install.php`, `/core/` or `/sites/`.
 >
 > No response carries a credential, so there is no honeytoken. Nothing reads the body, writes a file or touches a database; every response is fabricated.
+
+---
+
+## JSON:API information disclosure
+
+**Tags:** `drupal-jsonapi-oracle`, `drupal-jsonapi-scan`
+
+**CVE-2026-154269** ([SA-CORE-2026-020](https://www.drupal.org/SA-CORE-2026-020)) — core's JSON:API module does not check client filters against the access rules of the entities they pass through. An anonymous client can guess restricted values one character at a time, and the list of omitted resources gives away their UUIDs. Released **2026-12-16** as already exploited, CISA KEV **2026-12-17**. Fixed in **10.6.24, 11.4.15, 11.5.1 and 12.0.1**.
+
+Sources: [Horizon3.ai](https://horizon3.ai/attack-research/vulnerabilities/cve-2026-154269/), [Ostorlab](https://blog.ostorlab.co/drupal-jsonapi-data-exposure-cve-2026-154269.html), [BreachNews](https://breachnews.com/cyber-attacks/drupal-jsonapi-cve-2026-154269-exploited/).
+
+### `/jsonapi` with `filter[...]` or `sort`
+
+**Tag:** `drupal-jsonapi-oracle`
+
+The value-guessing runs: near-identical requests that differ only in the filter value. Answered with an empty collection, a count and one omitted resource. The answer never depends on the filter value, so guessing yields nothing.
+
+### Other `/jsonapi` requests
+
+**Tag:** `drupal-jsonapi-scan`
+
+The entry point, collections and single resources, also behind a one-segment language prefix (`/en/jsonapi`). `entity_view_display` and `entity_form_display` list one omitted resource whose UUID then answers `403`, the sequence the public check follows. `/jsonapi/user/user` lists two invented accounts.
+
+{: .note }
+> The public check reads the core version from the installer page first, so the pages under `/core/install.php` now name Drupal **11.4.13**, a release open to both this flaw and CVE-2026-136716.

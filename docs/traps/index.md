@@ -26,13 +26,14 @@ Every matched trap sets an `attack_tag` in the JSON log and webhook payload, let
 | Self-hosted Apps & IoT | [Self-hosted Apps & IoT](selfhosted-iot) | `nextcloud-code-proxy-rce`, `nextcloud-code-webshell`, `nextcloud-code-scan`, `hikvision-weblanguage`, `plex-timeline-ssrf`, `plex-scan` |
 | PHP Platforms | [PHP Platforms](php-platforms) | `magento-polyshell-upload`, `magento-polyshell-scan`, `php2shell-scan`, `php-multipart-upload` |
 | AI Infrastructure | [AI Infrastructure](ai-infrastructure) | `gpustack-apikey-mint`, `gpustack-backend-rce`, `gpustack-auth-bypass`, `gpustack-scan` |
-| Publishing Platforms | [Publishing Platforms](publishing-platforms) | `wp-upgrade-setup-config`, `wp-upgrade-install`, `wp-upgrade-scan`, `roller-xmlrpc-rce`, `roller-scan` |
+| Publishing Platforms | [Publishing Platforms](publishing-platforms) | `wp-upgrade-setup-config`, `wp-upgrade-install`, `wp-upgrade-scan`, `roller-xmlrpc-rce`, `roller-scan`, `movabletype-wizard-rce`, `movabletype-xmlrpc-rce`, `movabletype-dataapi-auth`, `movabletype-dataapi-list`, `movabletype-scan` |
 | Geospatial Servers | [Geospatial Servers](geospatial) | `geoserver-ogc-rce`, `geoserver-wfs-xinclude`, `geoserver-service-bypass`, `geoserver-wfs-post`, `geoserver-rest-masterpw`, `geoserver-scan` |
-| Drupal | [Drupal](drupal) | `drupal-installer-takeover`, `drupal-installer-scan`, `drupal-authorize-flood`, `drupal-files-php` |
+| Drupal | [Drupal](drupal) | `drupal-installer-takeover`, `drupal-installer-scan`, `drupal-authorize-flood`, `drupal-files-php`, `drupal-jsonapi-oracle`, `drupal-jsonapi-scan` |
 | IIS & ASP.NET | [IIS & ASP.NET](iis-aspnet) | `iis-nemesiis-rce` |
 | Build Servers | [Build Servers](build-servers) | `teamcity-agent-hijack`, `teamcity-token-rpc2`, `teamcity-auth-bypass`, `teamcity-debug-rce`, `teamcity-scan` |
 | Web Application Firewalls | [Web Application Firewalls](waf-appliances) | `fortiweb-auth-bypass`, `fortiweb-config-theft`, `fortiweb-pserver-redirect`, `fortiweb-api-scan` |
 | Office Suites | [Office Suites](office-suites) | `onlyoffice-viewstate-rce`, `onlyoffice-login`, `onlyoffice-scan` |
+| ServiceNow | [ServiceNow](servicenow) | `servicenow-assessment-rce`, `servicenow-login`, `servicenow-api-scan`, `servicenow-scan` |
 | Kubernetes & Docker | [Kubernetes & Docker](kubernetes-docker) | `k8s-pods`, `k8s-secrets`, `docker-api` |
 | Cloud Metadata | [Cloud Metadata](cloud-metadata) | `aws-metadata`, `gcp-metadata`, `do-metadata` |
 | Credential & File Leaks | [Credential Leaks](credential-leaks) | `env-file`, `env-file-variant`, `git-config`, `git-credentials`, `password-store-leak`, `registry-token-leak`, `aws-credentials`, `ssh-key`, `vite-file-read`, `vite-virtual-module-inject`, ... |
