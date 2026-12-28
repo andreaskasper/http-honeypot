@@ -106,6 +106,17 @@ jq 'select(.attack_tag == "log4shell")' /var/log/honeypot.jsonl
 |---|---|---|
 | `WEBHOOK_URL` | _(empty)_ | HTTP endpoint for JSON attack events. |
 | `WEBHOOK_SECRET` | _(empty)_ | Sent as `X-Honeypot-Secret` header. |
+| `WEBHOOK_URL_RATE_LIMIT_SEC` | _(empty)_ | Minimum number of seconds between two webhook calls for the same IP. Empty means no limit. |
+
+### Unknown URLs
+
+| Variable | Default | Description |
+|---|---|---|
+| `WEBHOOK_NEW_URL` | _(empty)_ | HTTP endpoint called synchronously for URLs that match no trap. Its answer can be served to the client. |
+| `WEBHOOK_NEW_URL_SECRET` | _(empty)_ | Sent as `X-Honeypot-Secret` header. |
+| `WEBHOOK_NEW_URL_CACHE_SEC` | `60` | Seconds to cache the answer for the same method and path. |
+| `WEBHOOK_NEW_URL_TIMEOUT_SEC` | `5` | Timeout for the call in seconds. |
+| `DEFAULT_REDIRECT` | `false` | Redirect to `/` instead of answering 404 when no custom response is available. |
 
 See the [Webhooks](webhooks) page for payload and routing examples.
 
